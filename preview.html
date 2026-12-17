@@ -1,0 +1,134 @@
+<!doctype html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linksfare</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#040a07;--card:#0b1712;--card2:#0f2119;--em:#10b981;--mint:#a7f3d0;--line:rgba(52,211,153,.18);--mut:#8aa398
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--bg);color:#f2fbf7;font-family:'Outfit',system-ui,-apple-system,sans-serif}
+  .two-tone{font-weight:900;letter-spacing:-.4px}
+  .two-tone .part-a{color:#f4fff9}
+  .two-tone .part-b{color:#10b981}
+  .view{display:none;min-height:100vh}
+  .view.active{display:block}
+  .splash{display:none;min-height:100vh;flex-direction:column;justify-content:space-between;align-items:center;padding:48px 24px 32px;background:radial-gradient(circle at 50% 38%,rgba(16,185,129,.22),transparent 55%),linear-gradient(180deg,#05100b 0%,#030705 100%)}
+  .splash.active{display:flex}
+  .ring{width:84px;height:84px;border-radius:28px;margin:0 auto 18px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(16,185,129,.24),rgba(11,23,18,.9));border:1px solid rgba(52,211,153,.45);box-shadow:0 0 40px rgba(16,185,129,.22);font-size:28px;font-weight:900;color:var(--em)}
+  .brand{font-size:32px;text-align:center}
+  .tag{margin-top:6px;font-size:12.5px;color:var(--mint);opacity:.85;text-align:center}
+  .pulse{width:120px;height:3px;border-radius:99px;background:rgba(16,185,129,.2);overflow:hidden}
+  .pulse i{display:block;width:55%;height:100%;background:var(--em);border-radius:99px}
+  .wrap{padding:18px 16px 94px}
+  .toprow{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .h1{font-size:25px;margin:0}
+  .badge{font-size:11px;color:var(--mint);background:rgba(16,185,129,.12);border:1px solid var(--line);padding:5px 10px;border-radius:999px}
+  .hero{background:linear-gradient(135deg,#0f291e 0%,#091610 100%);border:1px solid rgba(52,211,153,.32);border-radius:22px;padding:18px;margin-bottom:16px}
+  .hero small{color:var(--em);font-weight:700;letter-spacing:1.1px;font-size:10px}
+  .hero h2{margin:6px 0;font-size:18px;line-height:1.25}
+  .hero p{margin:0;color:var(--mut);font-size:12.5px}
+  .fcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:14px}
+  .ftitle{font-size:12px;font-weight:700;color:var(--mint);margin-bottom:10px;letter-spacing:.4px}
+  .mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tile{background:var(--card2);border:1px solid rgba(255,255,255,.06);border-radius:15px;padding:12px;display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:600}
+  .ico{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(16,185,129,.14);color:var(--em);font-size:14px}
+  .item{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.06);display:flex;justify-content:space-between;align-items:center;font-size:13px}
+  .item:last-child{border-bottom:none;padding-bottom:2px}
+  .nav{position:fixed;left:16px;right:16px;bottom:14px;background:rgba(11,23,18,.95);border:1px solid rgba(52,211,153,.28);border-radius:22px;padding:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  .nav button{background:transparent;border:none;color:var(--mut);padding:8px;border-radius:15px;font-size:12px;font-weight:700;font-family:inherit}
+  .nav button.active{background:rgba(16,185,129,.18);color:#fff}
+</style>
+</head>
+<body>
+  <div id="v-splash" class="splash active">
+    <div></div>
+    <div>
+      <div class="ring">L</div>
+      <div class="brand two-tone"><span class="part-a">Link</span><span class="part-b">sfare</span></div>
+      <div class="tag">Calm dark-emerald utility for media &amp; files</div>
+    </div>
+    <div class="pulse"><i></i></div>
+  </div>
+
+  <div id="v-home" class="view">
+    <div class="wrap">
+      <div class="toprow">
+        <h1 class="h1 two-tone"><span class="part-a">Link</span><span class="part-b">sfare</span></h1>
+        <span class="badge">In-App Alerts: ON</span>
+      </div>
+      <div class="hero">
+        <small>FOCUSED WORKSPACE</small>
+        <h2>Stream, download &amp; organize without noise</h2>
+        <p>Clean modular cards built for fast daily utility.</p>
+      </div>
+      <div class="fcard">
+        <div class="ftitle">Media &amp; Files</div>
+        <div class="mini-grid">
+          <div class="tile"><span class="ico">▶</span>Video Player</div>
+          <div class="tile"><span class="ico">↓</span>Video Download</div>
+          <div class="tile"><span class="ico">◫</span>File Manager</div>
+          <div class="tile"><span class="ico">⇄</span>File Converter</div>
+        </div>
+      </div>
+      <div class="fcard">
+        <div class="ftitle">Workspace &amp; Preferences</div>
+        <div class="mini-grid">
+          <div class="tile"><span class="ico">⌕</span>Search</div>
+          <div class="tile"><span class="ico">◔</span>Notifications</div>
+          <div class="tile"><span class="ico">⚙</span>Settings</div>
+          <div class="tile"><span class="ico">?</span>Help &amp; Support</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="v-history" class="view">
+    <div class="wrap">
+      <div class="toprow"><h1 class="h1 two-tone"><span class="part-a">Link </span><span class="part-b">History</span></h1><span class="badge">Recent</span></div>
+      <div class="fcard">
+        <div class="ftitle">Opened Links</div>
+        <div class="item"><span>Sample Stream Link</span><span style="color:var(--mint);font-size:11.5px">Video</span></div>
+        <div class="item"><span style="color:var(--mut)">Ready for new links</span><span style="color:var(--em);font-size:11.5px">Clean</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="v-tools" class="view">
+    <div class="wrap">
+      <div class="toprow"><h1 class="h1 two-tone"><span class="part-a">Focused </span><span class="part-b">Tools</span></h1><span class="badge">Utility</span></div>
+      <div class="fcard">
+        <div class="ftitle">Notifications &amp; Support</div>
+        <div class="item"><span>In-App Alerts</span><span style="color:var(--em);font-size:12px">Toggle in Settings</span></div>
+        <div class="item"><span>Help &amp; Support</span><span style="color:var(--mut);font-size:12px">Quick Guide</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="dock" class="nav" style="display:none">
+    <button id="n-home" class="active" onclick="tab('home')">Home</button>
+    <button id="n-history" onclick="tab('history')">History</button>
+    <button id="n-tools" onclick="tab('tools')">Tools</button>
+  </div>
+
+<script>
+function tab(name){
+  ['splash','home','history','tools'].forEach(k=>{
+    const el=document.getElementById('v-'+k);
+    if(el) el.classList.toggle('active', k===name);
+  });
+  const dock=document.getElementById('dock');
+  dock.style.display = (name==='splash') ? 'none' : 'grid';
+  ['home','history','tools'].forEach(k=>{
+    const n=document.getElementById('n-'+k);
+    if(n) n.classList.toggle('active', k===name);
+  });
+}
+setTimeout(()=>tab('home'), 1400);
+</script>
+</body>
+</html>
