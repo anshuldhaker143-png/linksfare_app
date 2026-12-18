@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/link_history_item.dart';
+import '../services/local_store.dart';
 import '../theme/app_theme.dart';
 
 class LinkHistoryScreen extends StatefulWidget {
@@ -27,6 +28,17 @@ class _LinkHistoryScreenState extends State<LinkHistoryScreen> {
   void initState() {
     super.initState();
     _items = List<LinkHistoryItem>.from(widget.historyItems);
+    _hydrateFromStore();
+  }
+
+  Future<void> _hydrateFromStore() async {
+    final stored = await LocalStore.loadHistory();
+    if (!mounted || stored.isEmpty) return;
+    setState(() {
+      _items = stored;
+      _selectedIndices.clear();
+      _selectionMode = false;
+    });
   }
 
   @override
@@ -36,6 +48,7 @@ class _LinkHistoryScreenState extends State<LinkHistoryScreen> {
       _items = List<LinkHistoryItem>.from(widget.historyItems);
       _selectedIndices.clear();
       _selectionMode = false;
+      LocalStore.saveHistory(_items);
     }
   }
 
@@ -64,6 +77,7 @@ class _LinkHistoryScreenState extends State<LinkHistoryScreen> {
       _selectedIndices.clear();
       _selectionMode = false;
     });
+    LocalStore.saveHistory(_items);
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Removed from history')),
     );
@@ -80,6 +94,7 @@ class _LinkHistoryScreenState extends State<LinkHistoryScreen> {
       _selectedIndices.clear();
       _selectionMode = false;
     });
+    LocalStore.saveHistory(_items);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Deleted $count selected item(s)')),
     );
@@ -91,48 +106,36 @@ class _LinkHistoryScreenState extends State<LinkHistoryScreen> {
       _selectedIndices.clear();
       _selectionMode = false;
     });
+    LocalStore.saveHistory(_items);
     widget.onClearHistory();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
         title: Text(
           _selectionMode
-              ? '${_selectedIndices.length} selected'
+              ? '${_selectedIndices.length} Selected'
               : 'Link History',
-          style: Theme.of(context).textTheme.headlineSmall,
         ),
         actions: [
-          if (_items.isNotEmpty && _selectionMode) ...[
+          if (_selectionMode)
             IconButton(
+              icon: const Icon(Icons.delete_outline),
+              onPressed: _deleteSelected,
               tooltip: 'Delete Selected',
-              icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
-              onPressed: _selectedIndices.isEmpty ? null : _deleteSelected,
-            ),
+            )
+          else if (_items.isNotEmpty) ...[
             IconButton(
-              tooltip: 'Cancel Selection',
-              icon: const Icon(Icons.close_rounded, color: LinksfareTheme.mintSoft),
-              onPressed: () {
-                setState(() {
-                  _selectedIndices.clear();
-                  _selectionMode = false;
-                });
-              },
-            ),
-          ] else if (_items.isNotEmpty) ...[
-            IconButton(
-              tooltip: 'Select Items',
-              icon: const Icon(Icons.checklist_rounded, color: LinksfareTheme.mintSoft),
+              icon: const Icon(Icons.checklist),
               onPressed: () => setState(() => _selectionMode = true),
+              tooltip: 'Select Items',
             ),
             IconButton(
-              tooltip: 'Clear History',
-              icon: const Icon(Icons.delete_sweep_rounded, color: LinksfareTheme.mintSoft),
+              icon: const Icon(Icons.clear_all),
               onPressed: _clearAll,
+              tooltip: 'Clear All',
             ),
           ],
         ],
@@ -140,72 +143,61 @@ class _LinkHistoryScreenState extends State<LinkHistoryScreen> {
       body: _items.isEmpty
           ? const Center(
               child: Text(
-                'No history yet.',
-                style: TextStyle(color: LinksfareTheme.mintSoft),
+                'No history items yet',
+                style: TextStyle(color: LinksfareTheme.mistSoft),
               ),
             )
-          : ListView.builder(
+          : ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: _items.length,
-              itemBuilder: (context, idx) {
-                final item = _items[idx];
-                final isSelected = _selectedIndices.contains(idx);
-
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  decoration: BoxDecoration(
-                    color: LinksfareTheme.surfaceDark,
+              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              itemBuilder: (context, index) {
+                final item = _items[index];
+                final selected = _selectedIndices.contains(index);
+                return ListTile(
+                  tileColor: LinksfareTheme.surfaceDark,
+                  shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: isSelected
-                          ? LinksfareTheme.mintSoft
-                          : LinksfareTheme.borderSubtle,
+                    side: BorderSide(
+                      color: selected
+                          ? LinksfareTheme.emeraldAccent
+                          : Colors.transparent,
                     ),
                   ),
-                  child: ListTile(
-                    leading: _selectionMode
-                        ? Checkbox(
-                            value: isSelected,
-                            onChanged: (_) => _toggleSelect(idx),
-                          )
-                        : const Icon(Icons.link_rounded, color: LinksfareTheme.mintSoft),
-                    title: Text(
-                      item.url,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white),
-                    ),
-                    subtitle: Text(
-                      'Opened • ${_formatTime(item.openedAt)}',
-                      style: const TextStyle(
-                        color: LinksfareTheme.mintSoft,
-                        fontSize: 12,
-                      ),
-                    ),
-                    trailing: _selectionMode
-                        ? null
-                        : IconButton(
-                            tooltip: 'Delete Item',
-                            icon: const Icon(
-                              Icons.delete_outline_rounded,
-                              color: LinksfareTheme.mintSoft,
-                            ),
-                            onPressed: () => _deleteSingle(idx),
-                          ),
-                    onLongPress: () {
-                      setState(() {
-                        _selectionMode = true;
-                        _selectedIndices.add(idx);
-                      });
-                    },
-                    onTap: () {
-                      if (_selectionMode) {
-                        _toggleSelect(idx);
-                      } else {
-                        widget.onOpenLinkInApp(item.url);
-                      }
-                    },
+                  leading: _selectionMode
+                      ? Checkbox(
+                          value: selected,
+                          onChanged: (_) => _toggleSelect(index),
+                        )
+                      : const Icon(
+                          Icons.link,
+                          color: LinksfareTheme.emeraldAccent,
+                        ),
+                  title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  subtitle: Text(
+                    '${item.url} • ${_formatTime(item.openedAt)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
+                  trailing: _selectionMode
+                      ? null
+                      : IconButton(
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () => _deleteSingle(index),
+                        ),
+                  onLongPress: () {
+                    setState(() {
+                      _selectionMode = true;
+                      _selectedIndices.add(index);
+                    });
+                  },
+                  onTap: () {
+                    if (_selectionMode) {
+                      _toggleSelect(index);
+                    } else {
+                      widget.onOpenLinkInApp(item.url);
+                    }
+                  },
                 );
               },
             ),
