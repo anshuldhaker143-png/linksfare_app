@@ -144,7 +144,7 @@ class _LinkHistoryScreenState extends State<LinkHistoryScreen> {
           ? const Center(
               child: Text(
                 'No history items yet',
-                style: TextStyle(color: LinksfareTheme.mistSoft),
+                style: TextStyle(color: const Color(0xFFA7F3D0)),
               ),
             )
           : ListView.separated(
