@@ -176,7 +176,7 @@ class _LinkHistoryScreenState extends State<LinkHistoryScreen> {
                       style: const TextStyle(color: Colors.white),
                     ),
                     subtitle: Text(
-                      '${item.source} • ${_formatTime(item.openedAt)}',
+                      'Opened • ${_formatTime(item.openedAt)}',
                       style: const TextStyle(
                         color: LinksfareTheme.mintSoft,
                         fontSize: 12,
