@@ -12,7 +12,7 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
   String _filter = 'All';
   String? _selectedName;
 
-  final List> _files = const [
+  final List<Map<String, String>> _files = const [
     {'name': 'clip_1080p.mp4', 'type': 'Video', 'meta': 'Video • 48 MB'},
     {'name': 'notes_guide.pdf', 'type': 'Document', 'meta': 'Document • 1.2 MB'},
     {'name': 'poster_edit.png', 'type': 'Image', 'meta': 'Image • 3.4 MB'},
