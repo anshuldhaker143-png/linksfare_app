@@ -48,7 +48,7 @@ class HomeScreen extends StatelessWidget {
       ('Video Download', Icons.download_rounded, VideoDownloadScreen(onNotify: onNotify)),
       ('File Manager', Icons.folder_copy_rounded, const FileManagerScreen()),
       ('File Converter', Icons.transform_rounded, FileConverterScreen(onNotify: onNotify)),
-      ('Search', Icons.search_rounded, SearchScreen(onOpenLinkInApp: onOpenLinkInApp)),
+      ('Search', Icons.search_rounded, SearchScreen(items: recentLinks, onOpenLinkInApp: onOpenLinkInApp)),
       ('Notifications', Icons.notifications_rounded, NotificationsScreen(enabled: inAppNotifications, alerts: alerts, onClear: onClearAlerts)),
       ('Settings', Icons.settings_rounded, SettingsScreen(inAppNotifications: inAppNotifications, onToggleNotifications: onToggleNotifications, onOpenHelp: () => _open(context, const HelpSupportScreen()))),
       ('Help & Support', Icons.help_outline_rounded, const HelpSupportScreen()),

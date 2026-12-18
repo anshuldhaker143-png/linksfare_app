@@ -103,7 +103,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: LinksfareTheme.mintSoft, fontSize: 12),
                   ),
-                  onTap: () => onOpenLinkInApp(item.url),
+                  onTap: () => widget.onOpenLinkInApp(item.url),
                 ),
               );
             }),
