@@ -49,7 +49,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           SwitchListTile(
-            tileColor: LinksfareTheme.surfaceDark,
+            tileColor: const Color(0xFF0F2119),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             activeColor: LinksfareTheme.emeraldAccent,
             title: const Text('In-App Notifications'),
@@ -59,7 +59,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 12),
           SwitchListTile(
-            tileColor: LinksfareTheme.surfaceDark,
+            tileColor: const Color(0xFF0F2119),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             activeColor: LinksfareTheme.emeraldAccent,
             title: const Text('Auto-Verify Links'),
@@ -69,11 +69,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 12),
           ListTile(
-            tileColor: LinksfareTheme.surfaceDark,
+            tileColor: const Color(0xFF0F2119),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             leading: const Icon(
               Icons.help_outline_rounded,
-              color: LinksfareTheme.mistSoft,
+              color: const Color(0xFFA7F3D0),
             ),
             title: const Text('Help & Support'),
             subtitle: const Text('Guides, FAQs, and app support'),

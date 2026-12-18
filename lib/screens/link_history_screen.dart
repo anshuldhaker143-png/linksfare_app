@@ -155,7 +155,7 @@ class _LinkHistoryScreenState extends State<LinkHistoryScreen> {
                 final item = _items[index];
                 final selected = _selectedIndices.contains(index);
                 return ListTile(
-                  tileColor: LinksfareTheme.surfaceDark,
+                  tileColor: const Color(0xFF0F2119),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                     side: BorderSide(
