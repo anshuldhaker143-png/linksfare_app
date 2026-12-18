@@ -7,6 +7,7 @@ import 'file_manager_screen.dart';
 import 'help_support_screen.dart';
 import 'notifications_screen.dart';
 import 'search_screen.dart';
+import 'share_app_screen.dart';
 import 'settings_screen.dart';
 import 'video_download_screen.dart';
 import 'video_player_screen.dart';
@@ -45,13 +46,13 @@ class HomeScreen extends StatelessWidget {
 
     final tools = [
       ('Video Player', Icons.play_circle_fill_rounded, VideoPlayerScreen(initialUrl: latestUrl)),
-      ('Video Download', Icons.download_rounded, VideoDownloadScreen(onNotify: onNotify)),
+      ('Downloader', Icons.download_rounded, VideoDownloadScreen(onNotify: onNotify)),
       ('File Manager', Icons.folder_copy_rounded, const FileManagerScreen()),
       ('File Converter', Icons.transform_rounded, FileConverterScreen(onNotify: onNotify)),
       ('Search', Icons.search_rounded, SearchScreen(items: recentLinks, onOpenLinkInApp: onOpenLinkInApp)),
-      ('Notifications', Icons.notifications_rounded, NotificationsScreen(enabled: inAppNotifications, alerts: alerts, onClear: onClearAlerts)),
+      ('Share App', Icons.share_rounded, const ShareAppScreen()),
       ('Settings', Icons.settings_rounded, SettingsScreen(inAppNotifications: inAppNotifications, onToggleNotifications: onToggleNotifications, onOpenHelp: () => _open(context, const HelpSupportScreen()))),
-      ('Help & Support', Icons.help_outline_rounded, const HelpSupportScreen()),
+      ('Help & Info', Icons.help_outline_rounded, const HelpSupportScreen()),
     ];
 
     return Scaffold(
