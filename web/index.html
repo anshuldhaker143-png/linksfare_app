@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Linksfare — Link Converter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root{--bg:#040a07;--card:#0b1712;--card2:#0f2119;--em:#10b981;--mint:#a7f3d0;--line:rgba(52,211,153,.22);--mut:#8aa398;--err:#f87171}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:var(--bg);color:#f2fbf7;font-family:'Outfit',system-ui,sans-serif;padding:24px 16px 48px}
+    .wrap{max-width:680px;margin:0 auto}
+    .badge{display:inline-block;font-size:11px;font-weight:700;color:var(--mint);background:rgba(16,185,129,.12);border:1px solid var(--line);padding:5px 10px;border-radius:999px}
+    h1{margin:12px 0 6px;font-size:28px}
+    p.sub{margin:0 0 18px;color:var(--mut);font-size:14px;line-height:1.5}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+    label{display:block;font-size:13px;font-weight:700;color:var(--mint);margin-bottom:8px}
+    input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:#fff;font-size:14px;outline:none}
+    input:focus{border-color:var(--em)}
+    .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+    button,.btn{cursor:pointer;border:none;border-radius:12px;padding:12px 16px;font-weight:700;font-size:14px;font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+    .primary{background:var(--em);color:#04110b;flex:1;min-width:160px}
+    .ghost{background:var(--card2);color:#fff;border:1px solid var(--line)}
+    .msg{margin-top:10px;font-size:13px;line-height:1.45}
+    .err{color:var(--err)}
+    .ok{color:var(--mint)}
+    .out{display:none;margin-top:14px;padding:14px;border-radius:14px;background:var(--card2);border:1px solid var(--line)}
+    .out.show{display:block}
+    .short{font-weight:800;font-size:15px;color:#fff;word-break:break-all}
+    .bridge h2{margin:0 0 6px;font-size:18px}
+    .bridge p{margin:0 0 12px;color:var(--mut);font-size:13px;line-height:1.5}
+    .note{font-size:12px;color:var(--mut);margin-top:8px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">SINGLE-LINK PORTAL</span>
+    <h1>Convert 1 Link at a Time</h1>
+    <p class="sub">Paste one valid HTTP/HTTPS link to generate a Linksfare share link. Bulk conversion is handled by the Telegram Bot.</p>
+
+    <div class="card">
+      <label for="urlInput">Source Link (Single URL only)</label>
+      <input id="urlInput" type="text" placeholder="https://example.com/video-or-file" autocomplete="off" />
+      <div class="row">
+        <button class="primary" id="convertBtn" type="button">Convert Single Link</button>
+        <button class="ghost" id="clearBtn" type="button">Clear</button>
+      </div>
+      <div id="statusMsg" class="msg"></div>
+
+      <div id="resultBox" class="out">
+        <div class="short" id="shortUrl"></div>
+        <div class="note" id="metaNote"></div>
+        <div class="row">
+          <button class="ghost" id="copyBtn" type="button">Copy Link</button>
+          <a class="ghost" id="openBridgeBtn" href="#bridge">Open Bridge Preview</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card bridge" id="bridge">
+      <span class="badge">APP BRIDGE</span>
+      <h2>To open links smoothly, download Linksfare</h2>
+      <p>Converted links are designed to open inside the Linksfare app once App Links verification is live. Until then, visitors see this download bridge before continuing.</p>
+      <a class="btn primary" id="apkLink" href="/downloads/linksfare-latest.apk" download>Download Linksfare APK</a>
+      <div class="note">Note: Placeholder APK path — replace with your hosted release APK URL once published.</div>
+    </div>
+  </div>
+
+  <script>
+    const input = document.getElementById('urlInput');
+    const msg = document.getElementById('statusMsg');
+    const box = document.getElementById('resultBox');
+    const shortEl = document.getElementById('shortUrl');
+    const metaEl = document.getElementById('metaNote');
+
+    function makeCode(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(36).slice(0, 7);
+    }
+
+    document.getElementById('convertBtn').addEventListener('click', () => {
+      const raw = input.value.trim();
+      box.classList.remove('show');
+      msg.className = 'msg err';
+
+      if (!raw) {
+        msg.textContent = 'Please paste a single valid link.';
+        return;
+      }
+      if (/[\r\n]/.test(raw) || /\s+https?:\/\//i.test(raw)) {
+        msg.textContent = 'Bulk conversion is not supported on the website. Use the Telegram Bot for multiple links.';
+        return;
+      }
+
+      let parsed;
+      try {
+        parsed = new URL(raw);
+      } catch (_) {
+        msg.textContent = 'Invalid URL format. Only valid http:// or https:// links are allowed.';
+        return;
+      }
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        msg.textContent = 'Only http:// and https:// links are supported.';
+        return;
+      }
+
+      const code = makeCode(parsed.toString() + ':' + Date.now().toString().slice(-4));
+      const shortUrl = `https://linksfare.app/l/${code}`;
+      shortEl.textContent = shortUrl;
+      metaEl.textContent = `Source: web | Target: ${parsed.hostname} | Status: pending backend registration`;
+      box.classList.add('show');
+      msg.className = 'msg ok';
+      msg.textContent = 'Single link formatted. Connect your backend API to persist owner_id and verify reachability.';
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      if (!shortEl.textContent) return;
+      try {
+        await navigator.clipboard.writeText(shortEl.textContent);
+        msg.className = 'msg ok';
+        msg.textContent = 'Copied converted link to clipboard.';
+      } catch (_) {
+        msg.className = 'msg err';
+        msg.textContent = 'Copy failed in this browser context.';
+      }
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      input.value = '';
+      msg.textContent = '';
+      box.classList.remove('show');
+    });
+  </script>
+</body>
+</html>
