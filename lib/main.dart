@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'models/link_history_item.dart';
@@ -36,6 +37,12 @@ class _LinksfareAppState extends State<LinksfareApp> {
   @override
   void initState() {
     super.initState();
+    const MethodChannel('com.linksfare.app/deeplink')
+        .setMethodCallHandler((call) async {
+      if (call.method == 'onDeepLink') {
+        handleIncomingExternalLink(call.arguments?.toString());
+      }
+    });
     Timer(const Duration(milliseconds: 1400), () {
       if (mounted) setState(() => _showSplash = false);
     });

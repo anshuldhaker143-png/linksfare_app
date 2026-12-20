@@ -29,6 +29,59 @@ jobs:
             flutter create --platforms=android --org com.linksfare.app --project-name linksfare_app .
           fi
 
+      - name: Patch AndroidManifest & MainActivity for deep links # LINKSFARE_DEEP_LINK_PATCH
+        run: |
+          python3 -c '
+          from pathlib import Path
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          if manifest.exists():
+              xml = manifest.read_text(encoding="utf-8")
+              if "linksfare://open" not in xml:
+                  filters = (
+                      "\n<intent-filter android:autoVerify=\"true\">"
+                      "<action android:name=\"android.intent.action.VIEW\"/>"
+                      "<category android:name=\"android.intent.category.DEFAULT\"/>"
+                      "<category android:name=\"android.intent.category.BROWSABLE\"/>"
+                      "<data android:scheme=\"https\" android:host=\"linksfare.app\" android:pathPrefix=\"/l/\"/>"
+                      "</intent-filter>"
+                      "<intent-filter>"
+                      "<action android:name=\"android.intent.action.VIEW\"/>"
+                      "<category android:name=\"android.intent.category.DEFAULT\"/>"
+                      "<category android:name=\"android.intent.category.BROWSABLE\"/>"
+                      "<data android:scheme=\"linksfare\" android:host=\"open\"/>"
+                      "</intent-filter>\n"
+                  )
+                  idx = xml.rfind("</activity>")
+                  if idx != -1:
+                      manifest.write_text(xml[:idx] + filters + xml[idx:], encoding="utf-8")
+
+          kts = list(Path("android/app/src/main/kotlin").rglob("MainActivity.kt"))
+          if kts:
+              kt = kts[0]
+              code = kt.read_text(encoding="utf-8")
+              if "com.linksfare.app/deeplink" not in code:
+                  helper = (
+                      "\nprivate val DL_CHANNEL = \"com.linksfare.app/deeplink\"\n"
+                      "private var dlChannel: io.flutter.plugin.common.MethodChannel? = null\n"
+                      "private var pendingLink: String? = null\n"
+                      "override fun configureFlutterEngine(flutterEngine: io.flutter.embedding.engine.FlutterEngine) {\n"
+                      "  super.configureFlutterEngine(flutterEngine)\n"
+                      "  dlChannel = io.flutter.plugin.common.MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DL_CHANNEL)\n"
+                      "  pendingLink?.let { dlChannel?.invokeMethod(\"onDeepLink\", it); pendingLink = null }\n"
+                      "}\n"
+                      "override fun onCreate(savedInstanceState: android.os.Bundle?) { super.onCreate(savedInstanceState); handleIntent(intent) }\n"
+                      "override fun onNewIntent(intent: android.content.Intent) { super.onNewIntent(intent); setIntent(intent); handleIntent(intent) }\n"
+                      "private fun handleIntent(intent: android.content.Intent?) {\n"
+                      "  val data = intent?.dataString ?: return\n"
+                      "  if (dlChannel != null) dlChannel?.invokeMethod(\"onDeepLink\", data) else pendingLink = data\n"
+                      "}\n"
+                  )
+                  idx = code.rfind("}")
+                  if idx != -1:
+                      kt.write_text(code[:idx] + helper + "}\n", encoding="utf-8")
+          '
+
       - name: Install dependencies & analyze
         run: |
           flutter pub get
